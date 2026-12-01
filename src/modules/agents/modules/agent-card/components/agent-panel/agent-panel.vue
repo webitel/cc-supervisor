@@ -38,9 +38,10 @@
             v-if="agent.statusComment && agent.status === AgentStatus.Pause"
             :status-comment="agent.statusComment"
           />
-    
-          <agent-status-select
+
+         <agent-status-select
             :agent-id="agent.agentId"
+            :disabled="agent.userDeactivated"
             :status="agent.status"
             :status-duration="agent.statusDuration"
             @changed="loadAgent"
@@ -64,6 +65,7 @@
       <wt-button
         class="agent-panel__call-btn"
         color="success"
+        :disabled="agent.userDeactivated"
         @click="callAgent"
       >{{ $t('pages.card.callAgent') }}
       </wt-button>

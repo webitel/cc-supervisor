@@ -12,7 +12,7 @@
           IconAction.REFRESH,
           IconAction.COLUMNS
         ]"
-        :disabled:add="disableUserInput || !hasSkillReadAccess"
+        :disabled:add="disableAgentCardInput || !hasSkillReadAccess"
         @click:add="setSkillId('new')"
         @click:refresh="loadDataList"
       >
@@ -55,7 +55,7 @@
         </template>
         <template #enabled="{ item, index }">
           <wt-switcher
-            :disabled="disableUserInput"
+            :disabled="disableAgentCardInput"
             :model-value="item.enabled"
             @update:model-value="patchItemProperty({ index, path: 'enabled', value: $event })"
           />
@@ -63,12 +63,12 @@
         <template #actions="{ item, index }">
           <wt-icon-action
             action="edit"
-            :disabled="disableUserInput || !hasSkillReadAccess"
+            :disabled="disableAgentCardInput || !hasSkillReadAccess"
             @click="setSkillId(item.id)"
           />
           <wt-icon-action
             action="delete"
-            :disabled="disableUserInput"
+            :disabled="disableAgentCardInput"
             @click="deleteEls([dataList[index]])"
           />
         </template>
@@ -91,10 +91,12 @@
 import { IconAction, WtObject } from '@webitel/ui-sdk/enums';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { storeToRefs } from 'pinia';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
+import { useAgentCardStore } from '../../../stores/agentCardStore';
 import { useAgentSkillsTableStore } from '../stores/datalist/agent-skills';
 import SkillPopup from './agent-skill-popup.vue';
 
@@ -103,6 +105,13 @@ const route = useRoute();
 const router = useRouter();
 
 const { disableUserInput } = useUserAccessControl();
+
+const agentCardStore = useAgentCardStore();
+const { agent } = storeToRefs(agentCardStore);
+
+const disableAgentCardInput = computed(
+	() => disableUserInput.value || !!agent.value.userDeactivated,
+);
 const { hasReadAccess: hasSkillReadAccess } = useUserAccessControl(
 	WtObject.Skill,
 );

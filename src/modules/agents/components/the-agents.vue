@@ -102,6 +102,9 @@
                   @attach-call="attachCall"
                 />
               </template>
+              <template #userStatus="{ item }">
+                {{ getUserStatusText(item.userDeactivated) }}
+              </template>
               <template #team="{ item }">
                 <div v-if="item.team">
                   {{ item.team.name }}
@@ -117,6 +120,9 @@
                     :status-comment="item.statusComment"
                   />
                 </div>
+              </template>
+              <template #column-filter="scope">
+                <agents-column-filter v-bind="scope" />
               </template>
               <template #actions="{ item }">
                 <wt-icon
@@ -170,7 +176,11 @@
 
 <script lang="ts" setup>
 import { AgentsAPI } from '@webitel/api-services/api';
-import { DynamicFilterSearchComponent as DynamicFilterSearch } from '@webitel/ui-datalist/filters';
+import { UserStatus } from '@webitel/api-services/enums';
+import {
+	DynamicFilterSearchComponent as DynamicFilterSearch,
+	FilterOption,
+} from '@webitel/ui-datalist/filters';
 import { WtDisplayChipItems, WtEmpty } from '@webitel/ui-sdk/components';
 import { ComponentSize, IconAction, IconColor } from '@webitel/ui-sdk/enums';
 import { ScreenSharing } from '@webitel/ui-sdk/modules/CallSession';
@@ -194,6 +204,8 @@ import { useUserinfoStore } from '../../userinfo/store/userInfoStore';
 import { useControlAgentScreenAccess } from '../composables/useControlAgentScreenAccess';
 import AgentStatusComment from '../modules/agent-card/components/agent-panel/_internals/agent-status-comment.vue';
 import AgentsFiltersPanel from '../modules/filters/components/agent-filters-panel.vue';
+import AgentsColumnFilter from '../modules/filters/components/agents-column-filter.vue';
+import { defaultUserStatusFilter } from '../modules/filters/configs/filterOptions';
 import { useAgentsTableStore } from '../stores/datalist/agents';
 import TableAgent from './_internals/table-templates/table-agent.vue';
 import TableAgentStatus from './_internals/table-templates/table-agent-status.vue';
@@ -231,6 +243,7 @@ const {
 	updateSize,
 	updateSort,
 	updateShownHeaders,
+	hasFilter,
 	addFilter,
 	updateFilter,
 	deleteFilter,
@@ -256,7 +269,15 @@ initCSVExport(AgentsAPI.getStatusStatistics, {
 	filename: 'agents',
 });
 
+if (!hasFilter(FilterOption.UserStatus)) {
+	addFilter(defaultUserStatusFilter());
+}
 initialize();
+
+const getUserStatusText = (isDeactivated?: boolean) =>
+	t(
+		`objects.userStatus.${isDeactivated ? UserStatus.Deactivated : UserStatus.Active}`,
+	);
 
 // if call-window popup is opened need to move screen sharing player
 const isScreenSharingMoved = computed(
