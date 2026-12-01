@@ -1,11 +1,12 @@
 <template>
   <article class="agent-pause-cause-table table-section">
-    <header class="agent-pause-cause-table__header">
-      <wt-action-bar
-        :include="[IconAction.REFRESH]"
-        @click:refresh="loadDataList"
+    <!-- [Claude] tab actions, teleported into the agent card action bar [WTEL-10796](https://webitel.atlassian.net/browse/WTEL-10796) -->
+    <wt-action-bar-new-actions>
+      <wt-icon-action
+        action="refresh"
+        @click="loadDataList"
       />
-    </header>
+    </wt-action-bar-new-actions>
     <wt-loader v-show="isLoading" />
     <div
       v-show="!isLoading"
@@ -40,7 +41,6 @@
 
 <script lang="ts" setup>
 import { useRepresentableAgentPauseCause } from '@webitel/ui-sdk/composables';
-import { IconAction } from '@webitel/ui-sdk/enums';
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -65,12 +65,6 @@ initialize({
 </script>
 
 <style scoped>
-
-.agent-pause-cause-table__header {
-  display: flex;
-  justify-content: flex-end;
-  margin: var(--spacing-xs);
-}
 
 .wt-progress-bar {
   margin-left: var(--spacing-sm);

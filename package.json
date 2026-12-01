@@ -30,7 +30,7 @@
 		"@webitel/api-services": "~26.12",
 		"@webitel/styleguide": "~26.12",
 		"@webitel/ui-datalist": "~26.12",
-		"@webitel/ui-sdk": "~26.12",
+		"@webitel/ui-sdk": "~26.12.46",
 		"axios": "^1.20.0",
 		"clipboard-copy": "^4.0.1",
 		"deep-copy": "^1.x",

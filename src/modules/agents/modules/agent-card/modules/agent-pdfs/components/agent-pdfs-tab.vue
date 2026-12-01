@@ -11,31 +11,29 @@
     :get-media-url-auth="getMediaUrlAuth"
   >
     <template #header="{ selected, loadDataList, askDeleteConfirmation, handleDelete }">
-      <header class="agent-pdfs-tab__title table-title">
-        <h3 class="table-title__title">
-          {{ t('objects.agentPdfs.pdfs', 2) }}
-        </h3>
-        <wt-action-bar
-          :include="[IconAction.FILTERS, IconAction.REFRESH, IconAction.DELETE]"
-          :disabled:delete="!selected.length || !hasDeleteAccess"
-          @click:refresh="loadDataList"
-          @click:delete="
+      <!-- [Claude] actions teleported into the agent card action bar; data comes from the slot scope [WTEL-10796](https://webitel.atlassian.net/browse/WTEL-10796) -->
+      <wt-action-bar-new-actions>
+        <wt-badge>
+          <wt-icon-action
+            action="filters"
+            @click="emit('toggle-filter')"
+          />
+        </wt-badge>
+        <wt-icon-action
+          action="refresh"
+          @click="loadDataList"
+        />
+        <wt-icon-action
+          action="delete"
+          :disabled="!selected.length || !hasDeleteAccess"
+          @click="
             askDeleteConfirmation({
               deleted: selected,
               callback: () => handleDelete(selected),
             })
           "
-        >
-          <template #filters>
-            <wt-badge>
-              <wt-icon-action
-                action="filters"
-                @click="emit('toggle-filter')"
-              />
-            </wt-badge>
-          </template>
-        </wt-action-bar>
-      </header>
+        />
+      </wt-action-bar-new-actions>
     </template>
   </agent-pdfs-tab-sdk>
 </template>
@@ -43,9 +41,8 @@
 <script lang="ts" setup>
 import { FileServicesAPI } from '@webitel/api-services/api';
 import { WebitelMediaExporterExportRecord } from '@webitel/api-services/gen/models';
-import { IconAction, WtObject } from '@webitel/ui-sdk/enums';
+import { WtObject } from '@webitel/ui-sdk/enums';
 import AgentPdfsTabSdk from '@webitel/ui-sdk/src/modules/AgentPdfs/components/agent-pdfs-tab.vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
 import { getMediaUrlAuth } from '../../../../../../../app/scripts/getMediaUrlAuth';
@@ -54,8 +51,6 @@ import { useAgentPdfsTableStore } from '../stores/datalist/pdfs';
 const emit = defineEmits<{
 	'toggle-filter': [];
 }>();
-
-const { t } = useI18n();
 
 const { hasDeleteAccess } = useUserAccessControl(WtObject.ScreenRecordings);
 
@@ -72,9 +67,3 @@ const handleDeleteItem = (item: WebitelMediaExporterExportRecord) => {
 };
 </script>
 
-<style scoped>
-.agent-pdfs-tab__title {
-  padding: var(--spacing-xs);
-  margin: 0;
-}
-</style>
