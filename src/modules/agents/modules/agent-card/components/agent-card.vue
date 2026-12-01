@@ -14,11 +14,11 @@
     </template>
     <template #main>
       <div class="agent-page__content">
-        <wt-tabs
+        <wt-action-bar-new
           :current="currentTab"
           :tabs="tabs"
           @change="changeTab"
-        ></wt-tabs>
+        />
         <component
           :is="currentTab.component"
           @toggle-filter="toggleFilter"
@@ -29,6 +29,7 @@
 </template>
 
 <script lang="ts" setup>
+import { provideActionBarNew } from '@webitel/ui-sdk/composables';
 import { WtObject } from '@webitel/ui-sdk/enums';
 import type { Component } from 'vue';
 import { computed, markRaw, onUnmounted, reactive } from 'vue';
@@ -67,6 +68,9 @@ interface AgentCardTab {
 	filters?: Component;
 	disabled?: boolean;
 }
+
+// [Claude] tabs live here, the current tab teleports its actions via <wt-action-bar-new-actions> [WTEL-10796](https://webitel.atlassian.net/browse/WTEL-10796)
+provideActionBarNew();
 
 const { t } = useI18n();
 const route = useRoute();

@@ -9,44 +9,41 @@
     @close="closeVideo"
   />
   <section class="agent-screen-recordings-tab table-section__table-wrapper table-wrapper--tab-table table-page">
-    <header class="agent-screen-recordings-tab__title table-title">
-      <h3 class="table-title__title">
-        {{ t('objects.screenRecordings', 2) }}
-      </h3>
-      <wt-action-bar
-        :include="[IconAction.DOWNLOAD, IconAction.FILTERS, IconAction.REFRESH, IconAction.DELETE]"
-        :disabled:delete="!selected.length || !hasDeleteAccess"
-        @click:refresh="loadDataList"
-        @click:download="downloadArchive({ selected, filtersManager })"
-        @click:delete="
+    <!-- [Claude] tab actions, teleported into the agent card action bar [WTEL-10796](https://webitel.atlassian.net/browse/WTEL-10796) -->
+    <wt-action-bar-new-actions>
+      <!-- [Claude] data-action keeps the download place while the loader is shown -->
+      <wt-loader
+        v-if="isDownloadingArchive"
+        :size="ComponentSize.SM"
+        data-action="download"
+      />
+      <wt-icon-action
+        v-else
+        action="download"
+        :disabled="!dataList.length"
+        @click="downloadArchive({ selected, filtersManager })"
+      />
+      <wt-badge>
+        <wt-icon-action
+          action="filters"
+          @click="emit('toggle-filter')"
+        />
+      </wt-badge>
+      <wt-icon-action
+        action="refresh"
+        @click="loadDataList"
+      />
+      <wt-icon-action
+        action="delete"
+        :disabled="!selected.length || !hasDeleteAccess"
+        @click="
           askDeleteConfirmation({
             deleted: selected,
             callback: () => handleDelete(selected),
           })
         "
-      >
-        <template #download="{ action, onClick }">
-          <wt-loader
-            v-if="isDownloadingArchive"
-            :size="ComponentSize.SM"
-          />
-          <wt-icon-action
-            v-else
-            :action="action"
-            :disabled="!dataList.length"
-            @click="onClick"
-          />
-        </template>
-        <template #filters>
-          <wt-badge>
-            <wt-icon-action
-              action="filters"
-              @click="emit('toggle-filter')"
-            />
-          </wt-badge>
-        </template>
-      </wt-action-bar>
-    </header>
+      />
+    </wt-action-bar-new-actions>
 
     <delete-confirmation-popup
       :shown="isDeleteConfirmationPopup"
@@ -143,19 +140,13 @@ import {
 import { FilterOption } from '@webitel/ui-datalist/filters';
 import { WtEmpty, WtVidstackPlayer } from '@webitel/ui-sdk/components';
 import { useDownloadAction } from '@webitel/ui-sdk/composables';
-import {
-	ComponentSize,
-	FormatDateMode,
-	IconAction,
-	WtObject,
-} from '@webitel/ui-sdk/enums';
+import { ComponentSize, FormatDateMode, WtObject } from '@webitel/ui-sdk/enums';
 import DeleteConfirmationPopup from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/components/delete-confirmation-popup.vue';
 import { useDeleteConfirmationPopup } from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { formatDate } from '@webitel/ui-sdk/utils';
 import { storeToRefs } from 'pinia';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useTableAutoRefresh } from '../../../../../../../app/composables/useTableAutoRefresh';
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
@@ -163,8 +154,6 @@ import { getMediaUrlAuth } from '../../../../../../../app/scripts/getMediaUrlAut
 import { useDownloadArchive } from '../../../../../composables/useDownloadArchive';
 import { defaultUploadedAtFilter } from '../modules/filters/configs/filterOptions';
 import { useAgentScreenRecordingsTableStore } from '../stores/datalist/screen-recordings';
-
-const { t } = useI18n();
 
 const { hasDeleteAccess } = useUserAccessControl(WtObject.ScreenRecordings);
 
@@ -319,8 +308,4 @@ const closeVideo = () => {
   gap: 0;
 }
 
-.agent-screen-recordings-tab__title {
-  padding: var(--spacing-xs);
-  margin: 0;
-}
 </style>

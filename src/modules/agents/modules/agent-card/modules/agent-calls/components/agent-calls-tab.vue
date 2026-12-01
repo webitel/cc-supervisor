@@ -1,33 +1,22 @@
 <template>
   <section class="table-section">
-    <header class="agent-calls-tab__title table-title">
-      <h3 class="table-title__title">
-        {{ t('pages.card.calls.logs') }}
-      </h3>
-      <wt-action-bar
-        :include="[
-          IconAction.FILTERS,
-          IconAction.REFRESH,
-          IconAction.COLUMNS
-        ]"
-        @click:refresh="loadDataList"
-      >
-        <template #columns>
-          <wt-table-column-select
-            :headers="headers"
-            @change="updateShownHeaders"
-          />
-        </template>
-        <template #filters>
-          <wt-badge :hidden="!hasFilters">
-            <wt-icon-action
-              action="filters"
-              @click="emit('toggle-filter')"
-            />
-          </wt-badge>
-        </template>
-      </wt-action-bar>
-    </header>
+    <!-- [Claude] tab actions, teleported into the agent card action bar [WTEL-10796](https://webitel.atlassian.net/browse/WTEL-10796) -->
+    <wt-action-bar-new-actions>
+      <wt-table-column-select
+        :headers="headers"
+        @change="updateShownHeaders"
+      />
+      <wt-badge :hidden="!hasFilters">
+        <wt-icon-action
+          action="filters"
+          @click="emit('toggle-filter')"
+        />
+      </wt-badge>
+      <wt-icon-action
+        action="refresh"
+        @click="loadDataList"
+      />
+    </wt-action-bar-new-actions>
 
     <wt-empty
       v-if="showEmpty"
@@ -164,7 +153,7 @@ import {
 	WtScreenRecordingsAction,
 	WtVidstackPlayer,
 } from '@webitel/ui-sdk/components';
-import { ComponentSize, IconAction } from '@webitel/ui-sdk/enums';
+import { ComponentSize } from '@webitel/ui-sdk/enums';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { storeToRefs } from 'pinia';
 import { computed, onUnmounted, ref, watch } from 'vue';
@@ -307,10 +296,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.agent-calls-tab__title {
-  padding: var(--spacing-xs);
-  margin: 0;
-}
 
 .wt-action-bar {
   margin-left: auto;

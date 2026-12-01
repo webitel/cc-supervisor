@@ -8,46 +8,46 @@
     @delete="handleDeleteFromGalleria"
   />
   <section class="agent-screenshots-tab table-section__table-wrapper table-wrapper--tab-table table-page">
-    <header class="agent-screenshots-tab__title table-title">
-      <h3 class="table-title__title">
-        {{ t('objects.screenshots', 2) }}
-      </h3>
-      <wt-action-bar
-        :include="[IconAction.DOWNLOAD, IconAction.FILTERS, IconAction.REFRESH, IconAction.DELETE,  IconAction.DOWNLOAD_PDF]"
-        :disabled:delete="!selected.length || !hasDeleteAccess"
-        :disabled:download-pdf="!dataList.length"
-        @click:refresh="loadDataList"
-        @click:download-pdf="downloadPdf"
-        @click:download="downloadArchive({ selected, filtersManager })"
-        @click:delete="
+    <!-- [Claude] tab actions, teleported into the agent card action bar [WTEL-10796](https://webitel.atlassian.net/browse/WTEL-10796) -->
+    <wt-action-bar-new-actions>
+      <!-- [Claude] data-action keeps the download place while the loader is shown -->
+      <wt-loader
+        v-if="isDownloadingArchive"
+        :size="ComponentSize.SM"
+        data-action="download"
+      />
+      <wt-icon-action
+        v-else
+        action="download"
+        :disabled="!dataList.length"
+        @click="downloadArchive({ selected, filtersManager })"
+      />
+      <wt-icon-action
+        action="download-pdf"
+        :disabled="!dataList.length"
+        @click="downloadPdf"
+      />
+      <wt-badge>
+        <wt-icon-action
+          action="filters"
+          @click="emit('toggle-filter')"
+        />
+      </wt-badge>
+      <wt-icon-action
+        action="refresh"
+        @click="loadDataList"
+      />
+      <wt-icon-action
+        action="delete"
+        :disabled="!selected.length || !hasDeleteAccess"
+        @click="
           askDeleteConfirmation({
             deleted: selected,
             callback: () => handleDelete(selected),
           })
         "
-      >
-        <template #download="{ action, onClick }">
-          <wt-loader
-            v-if="isDownloadingArchive"
-            :size="ComponentSize.SM"
-          />
-          <wt-icon-action
-            v-else
-            :action="action"
-            :disabled="!dataList.length"
-            @click="onClick"
-          />
-        </template>
-        <template #filters>
-          <wt-badge>
-            <wt-icon-action
-              action="filters"
-              @click="emit('toggle-filter')"
-            />
-          </wt-badge>
-        </template>
-      </wt-action-bar>
-    </header>
+      />
+    </wt-action-bar-new-actions>
 
     <delete-confirmation-popup
       :shown="isDeleteConfirmationPopup"
@@ -142,12 +142,7 @@ import { normalizeDatetimeRange } from '@webitel/api-services/scripts';
 import { FilterOption } from '@webitel/ui-datalist/filters';
 import { WtEmpty, WtGalleria } from '@webitel/ui-sdk/components';
 import { useDownloadAction } from '@webitel/ui-sdk/composables';
-import {
-	ComponentSize,
-	FormatDateMode,
-	IconAction,
-	WtObject,
-} from '@webitel/ui-sdk/enums';
+import { ComponentSize, FormatDateMode, WtObject } from '@webitel/ui-sdk/enums';
 import { eventBus } from '@webitel/ui-sdk/scripts';
 import DeleteConfirmationPopup from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/components/delete-confirmation-popup.vue';
 import { useDeleteConfirmationPopup } from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
@@ -365,8 +360,4 @@ const handleDeleteFromGalleria = () => {
 	gap: 0;
 }
 
-.agent-screenshots-tab__title {
-	padding: var(--spacing-xs);
-	margin: 0;
-}
 </style>

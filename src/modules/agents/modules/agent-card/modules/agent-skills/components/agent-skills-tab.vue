@@ -1,29 +1,22 @@
 <template>
   <section class="table-section">
+    <!-- [Claude] tab actions, teleported into the agent card action bar [WTEL-10796](https://webitel.atlassian.net/browse/WTEL-10796) -->
+    <wt-action-bar-new-actions>
+      <wt-icon-action
+        action="add"
+        :disabled="disableUserInput || !hasSkillReadAccess"
+        @click="setSkillId('new')"
+      />
+      <wt-table-column-select
+        :headers="headers"
+        @change="updateShownHeaders"
+      />
+      <wt-icon-action
+        action="refresh"
+        @click="loadDataList"
+      />
+    </wt-action-bar-new-actions>
     <skill-popup @saved="loadDataList" />
-
-    <header class="agent-skills-tab__title table-title">
-      <h3 class="table-title__title">
-        {{ t('pages.card.skills.title') }}
-      </h3>
-      <wt-action-bar
-        :include="[
-          IconAction.ADD,
-          IconAction.REFRESH,
-          IconAction.COLUMNS
-        ]"
-        :disabled:add="disableUserInput || !hasSkillReadAccess"
-        @click:add="setSkillId('new')"
-        @click:refresh="loadDataList"
-      >
-        <template #columns>
-          <wt-table-column-select
-            :headers="headers"
-            @change="updateShownHeaders"
-          />
-        </template>
-      </wt-action-bar>
-    </header>
 
     <wt-empty
       v-if="showEmpty"
@@ -88,17 +81,15 @@
 </template>
 
 <script lang="ts" setup>
-import { IconAction, WtObject } from '@webitel/ui-sdk/enums';
+import { WtObject } from '@webitel/ui-sdk/enums';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { storeToRefs } from 'pinia';
-import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
 import { useAgentSkillsTableStore } from '../stores/datalist/agent-skills';
 import SkillPopup from './agent-skill-popup.vue';
 
-const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
@@ -149,10 +140,6 @@ initialize({
 </script>
 
 <style scoped>
-.agent-skills-tab__title {
-  padding: var(--spacing-xs);
-  margin: 0;
-}
 
 .wt-action-bar {
   margin-left: auto;
