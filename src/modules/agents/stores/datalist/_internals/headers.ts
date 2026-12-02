@@ -1,6 +1,6 @@
 import type { DatalistTableHeader } from '@webitel/ui-datalist';
 
-import { userStatusFilterConfig } from '../../../modules/filters/configs/filterOptions';
+import { FilterOption } from '@webitel/ui-datalist/filters';
 
 export const headers: DatalistTableHeader[] = [
 	{
@@ -94,7 +94,7 @@ export const headers: DatalistTableHeader[] = [
 		show: true,
 		sort: null,
 		field: 'user_deactivated',
-		filter: userStatusFilterConfig,
+		filter: FilterOption.UserStatus,
 	},
 	{
 		value: 'descTrack',
