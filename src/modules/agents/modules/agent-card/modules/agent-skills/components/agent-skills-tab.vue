@@ -91,12 +91,11 @@
 import { IconAction, WtObject } from '@webitel/ui-sdk/enums';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { storeToRefs } from 'pinia';
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
-import { useAgentCardStore } from '../../../stores/agentCardStore';
+import { useDisableAgentCardInput } from '../../../composables/useDisableAgentCardInput';
 import { useAgentSkillsTableStore } from '../stores/datalist/agent-skills';
 import SkillPopup from './agent-skill-popup.vue';
 
@@ -104,14 +103,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-const { disableUserInput } = useUserAccessControl();
-
-const agentCardStore = useAgentCardStore();
-const { agent } = storeToRefs(agentCardStore);
-
-const disableAgentCardInput = computed(
-	() => disableUserInput.value || !!agent.value.userDeactivated,
-);
+const { disableAgentCardInput } = useDisableAgentCardInput();
 const { hasReadAccess: hasSkillReadAccess } = useUserAccessControl(
 	WtObject.Skill,
 );

@@ -72,6 +72,7 @@ import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
+import { useDisableAgentCardInput } from '../../../composables/useDisableAgentCardInput';
 import { useAgentEditStore } from '../stores/agentEditStore';
 
 const agentEditStore = useAgentEditStore();
@@ -107,10 +108,8 @@ const agentValidation = computed(
 	() => v$.value.agent as Record<'team' | 'progressiveCount', BaseValidation>,
 );
 
-const { disableUserInput, hasSaveActionAccess } = useUserAccessControl();
-const disableAgentCardInput = computed(
-	() => disableUserInput.value || !!agent.value.userDeactivated,
-);
+const { hasSaveActionAccess } = useUserAccessControl();
+const { disableAgentCardInput } = useDisableAgentCardInput();
 
 const { hasReadAccess: hasTeamReadAccess } = useUserAccessControl(
 	WtObject.Team,
