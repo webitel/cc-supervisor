@@ -11,7 +11,7 @@
 				:v="agentValidation.team"
 				:label="$t('objects.team')"
 				:search-method="TeamsAPI.getList"
-				:disabled="disableUserInput || !hasTeamReadAccess"
+				:disabled="disableAgentCardInput || !hasTeamReadAccess"
 				required
 				@update:model-value="setItemProp({ prop: 'team', value: $event })"
 			/>
@@ -20,34 +20,34 @@
 				:model-value="agent.supervisor"
 				:label="$t('objects.supervisor')"
 				:search-method="AgentsAPI.getSupervisorOptions"
-				:disabled="disableUserInput || !hasSupervisorReadAccess"
+				:disabled="disableAgentCardInput || !hasSupervisorReadAccess"
 				@update:model-value="setItemProp({ prop: 'supervisor', value: $event })"
 			/>
 			<wt-multi-select
 				:model-value="agent.auditor"
 				:label="$t('objects.auditor')"
 				:search-method="UsersAPI.getLookup"
-				:disabled="disableUserInput || !hasAuditorReadAccess"
+				:disabled="disableAgentCardInput || !hasAuditorReadAccess"
 				@update:model-value="setItemProp({ prop: 'auditor', value: $event })"
 			/>
 			<wt-single-select
 				:model-value="agent.region"
 				:label="$t('objects.region')"
 				:search-method="RegionsAPI.getList"
-				:disabled="disableUserInput || !hasRegionReadAccess"
+				:disabled="disableAgentCardInput || !hasRegionReadAccess"
 				@update:model-value="setItemProp({ prop: 'region', value: $event })"
 			/>
 			<wt-input-number
 				:model-value="agent.progressiveCount"
 				:v="agentValidation.progressiveCount"
 				:label="$t('objects.queue.progressiveCount')"
-				:disabled="disableUserInput"
+				:disabled="disableAgentCardInput"
 				@update:model-value="setItemProp({ prop: 'progressiveCount', value: $event })"
 			/>
 			<wt-input-number
 				:model-value="agent.chatCount"
 				:label="$t('pages.card.chatCount')"
-				:disabled="disableUserInput"
+				:disabled="disableAgentCardInput"
 				@update:model-value="setItemProp({ prop: 'chatCount', value: $event })"
 			/>
 			<wt-button
@@ -72,6 +72,7 @@ import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
+import { useDisableAgentCardInput } from '../../../composables/useDisableAgentCardInput';
 import { useAgentEditStore } from '../stores/agentEditStore';
 
 const agentEditStore = useAgentEditStore();
@@ -107,7 +108,8 @@ const agentValidation = computed(
 	() => v$.value.agent as Record<'team' | 'progressiveCount', BaseValidation>,
 );
 
-const { disableUserInput, hasSaveActionAccess } = useUserAccessControl();
+const { hasSaveActionAccess } = useUserAccessControl();
+const { disableAgentCardInput } = useDisableAgentCardInput();
 
 const { hasReadAccess: hasTeamReadAccess } = useUserAccessControl(
 	WtObject.Team,

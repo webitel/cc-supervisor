@@ -12,7 +12,7 @@
           IconAction.REFRESH,
           IconAction.COLUMNS
         ]"
-        :disabled:add="disableUserInput || !hasSkillReadAccess"
+        :disabled:add="disableAgentCardInput || !hasSkillReadAccess"
         @click:add="setSkillId('new')"
         @click:refresh="loadDataList"
       >
@@ -55,7 +55,7 @@
         </template>
         <template #enabled="{ item, index }">
           <wt-switcher
-            :disabled="disableUserInput"
+            :disabled="disableAgentCardInput"
             :model-value="item.enabled"
             @update:model-value="patchItemProperty({ index, path: 'enabled', value: $event })"
           />
@@ -63,12 +63,12 @@
         <template #actions="{ item, index }">
           <wt-icon-action
             action="edit"
-            :disabled="disableUserInput || !hasSkillReadAccess"
+            :disabled="disableAgentCardInput || !hasSkillReadAccess"
             @click="setSkillId(item.id)"
           />
           <wt-icon-action
             action="delete"
-            :disabled="disableUserInput"
+            :disabled="disableAgentCardInput"
             @click="deleteEls([dataList[index]])"
           />
         </template>
@@ -95,6 +95,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useUserAccessControl } from '../../../../../../../app/composables/useUserAccessControl';
+import { useDisableAgentCardInput } from '../../../composables/useDisableAgentCardInput';
 import { useAgentSkillsTableStore } from '../stores/datalist/agent-skills';
 import SkillPopup from './agent-skill-popup.vue';
 
@@ -102,7 +103,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-const { disableUserInput } = useUserAccessControl();
+const { disableAgentCardInput } = useDisableAgentCardInput();
 const { hasReadAccess: hasSkillReadAccess } = useUserAccessControl(
 	WtObject.Skill,
 );

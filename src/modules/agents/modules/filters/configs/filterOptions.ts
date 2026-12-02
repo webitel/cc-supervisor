@@ -1,3 +1,4 @@
+import { UserStatus } from '@webitel/api-services/enums';
 import {
 	createFilterConfig,
 	type FilterConfigDefinition,
@@ -37,4 +38,14 @@ export const filtersOptions: FilterConfigDefinition[] = [
 		name: FilterOption.UtilizationProgress,
 		showFilterName: true,
 	}),
+	createFilterConfig({
+		name: FilterOption.UserStatus,
+		showFilterName: true,
+		notDeletable: true,
+	}),
 ];
+
+export const defaultUserStatusFilter = () => ({
+	name: FilterOption.UserStatus,
+	value: UserStatus.Active,
+});
