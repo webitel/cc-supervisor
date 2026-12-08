@@ -20,10 +20,13 @@ export function useDownloadArchive({
 	apiMethod,
 	agentId,
 	filenamePrefix,
+	fileIdKey = 'id',
 }: {
 	apiMethod: DownloadArchiveApiMethod;
 	agentId: string;
 	filenamePrefix: string;
+	/** [Claude] row field holding the storage file id: `id` for screenshots/videos, `fileId` for PDF exports */
+	fileIdKey?: string;
 }) {
 	const { isLoading: isDownloadingArchive, runDownload } = useDownloadAction();
 
@@ -31,14 +34,14 @@ export function useDownloadArchive({
 		selected,
 		filtersManager,
 	}: {
-		selected: {
-			id: string;
-		}[];
+		selected: object[];
 		filtersManager: IFiltersManager;
 	}) =>
 		runDownload(async () => {
 			const fileIds = selected.length
-				? selected.map(({ id }) => id)
+				? selected.map(
+						(item) => (item as Record<string, unknown>)[fileIdKey] as string,
+					)
 				: undefined;
 
 			const uploadedAt = fileIds
