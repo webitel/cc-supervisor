@@ -4,6 +4,7 @@
     :form-view="formView"
     :hide="hide"
     :filters-manager="filtersManager"
+    :filter-options="filtersOptions"
     :has-read-access="hasReadAccess"
     @add:filter="addFilter"
     @update:filter="updateFilter"
@@ -18,6 +19,7 @@ import { storeToRefs } from 'pinia';
 
 import { useUserinfoStore } from '../../../../userinfo/store/userInfoStore';
 import { useAgentsTableStore } from '../../../stores/datalist/agents';
+import { filtersOptions } from '../configs/filterOptions';
 
 defineProps<{
 	header: WtTableHeader;
