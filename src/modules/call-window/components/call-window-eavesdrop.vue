@@ -45,30 +45,22 @@
           rounded
           @click="mute"
         />
-        <wt-tooltip>
-          <template #activator>
-            <wt-button
-              icon="prompter"
-              :color="ButtonColor.SECONDARY"
-              :variant="isPrompt ? ButtonVariant.ACTIVE : ButtonVariant.OUTLINED"
-              rounded
-              @click="prompter"
-            />
-          </template>
-          {{ $t('callWindow.prompter') }}
-        </wt-tooltip>
-        <wt-tooltip>
-          <template #activator>
-            <wt-button
-              icon="conference"
-              :color="ButtonColor.SECONDARY"
-              :variant="isConference ? ButtonVariant.ACTIVE : ButtonVariant.OUTLINED"
-              rounded
-              @click="conference"
-            />
-          </template>
-          {{ $t('callWindow.conference') }}
-        </wt-tooltip>
+        <wt-button
+          v-tooltip="$t('callWindow.prompter')"
+          icon="prompter"
+          :color="ButtonColor.SECONDARY"
+          :variant="isPrompt ? ButtonVariant.ACTIVE : ButtonVariant.OUTLINED"
+          rounded
+          @click="prompter"
+        />
+        <wt-button
+          v-tooltip="$t('callWindow.conference')"
+          icon="conference"
+          :color="ButtonColor.SECONDARY"
+          :variant="isConference ? ButtonVariant.ACTIVE : ButtonVariant.OUTLINED"
+          rounded
+          @click="conference"
+        />
       </div>
     </template>
   </call-window-wrapper>
