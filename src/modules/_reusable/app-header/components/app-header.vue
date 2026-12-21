@@ -11,6 +11,7 @@
 			:logo-href="startPageHref"
 		/>
 		<wt-dark-mode-switcher @changed-mode="appearanceStore.setTheme" />
+		<user-notifications-popover />
 		<wt-app-navigator
 			:current-app="currentApp"
 			:apps="apps"
@@ -28,6 +29,10 @@
 <script lang="ts" setup>
 import { WtApplication } from '@webitel/ui-sdk/enums';
 import { WtDarkModeSwitcher } from '@webitel/ui-sdk/modules/Appearance';
+import {
+	UserNotificationsPopover,
+	useUserNotificationsSocket,
+} from '@webitel/ui-sdk/modules/UserNotificationsList';
 import { storeToRefs } from 'pinia';
 import { computed, inject } from 'vue';
 import packageJson from '../../../../../package.json' with { type: 'json' };
@@ -46,6 +51,8 @@ const userinfoStore = useUserinfoStore();
 const { hasApplicationVisibility, logoutUser } = userinfoStore;
 const { userInfo } = storeToRefs(userinfoStore);
 const currentApp = computed(() => WtApplication.Supervisor);
+
+useUserNotificationsSocket();
 
 // Initialize nav, if not initialized yet
 navStore.initializeNav();
