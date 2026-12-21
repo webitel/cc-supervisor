@@ -106,7 +106,6 @@ describe('CallWindowEavesdrop', () => {
 	});
 
 	it('prompts call', async () => {
-		// mount all components to get conference button from wt-tooltip slot
 		const wrapper = mount(CallWindowEavesdrop, mountOptions);
 
 		// open expansion
@@ -131,7 +130,6 @@ describe('CallWindowEavesdrop', () => {
 	});
 
 	it('conferences call', async () => {
-		// mount all components to get conference button from wt-tooltip slot
 		const wrapper = mount(CallWindowEavesdrop, mountOptions);
 
 		// open expansion
