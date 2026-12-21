@@ -1,3 +1,4 @@
+import './web-storage';
 import { config } from '@vue/test-utils';
 import axiosMock from '@webitel/ui-sdk/src/tests/mocks/axiosMock';
 import en from '../../src/app/locale/en/en';
