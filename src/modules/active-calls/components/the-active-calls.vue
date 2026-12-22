@@ -208,10 +208,10 @@ const {
 const { setAutoRefresh, clearAutoRefresh } = useTableAutoRefresh(loadDataList);
 
 const attachCall = async (id) => {
-	await attachToCall({
+	const isAttached = await attachToCall({
 		id,
 	});
-	await eavesdropOpenWindow();
+	if (isAttached) await eavesdropOpenWindow();
 };
 
 initialize();

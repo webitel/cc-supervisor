@@ -1,5 +1,11 @@
 <template>
   <section class="table-section">
+    <delete-confirmation-popup
+      :shown="isDeleteConfirmationPopup"
+      :callback="deleteCallback"
+      :delete-count="deleteCount"
+      @close="closeDelete"
+    />
     <skill-popup @saved="loadDataList" />
 
     <header class="agent-skills-tab__title table-title">
@@ -69,7 +75,10 @@
           <wt-icon-action
             action="delete"
             :disabled="disableAgentCardInput"
-            @click="deleteEls([dataList[index]])"
+            @click="askDeleteConfirmation({
+              deleted: [dataList[index]],
+              callback: () => deleteEls([dataList[index]]),
+            })"
           />
         </template>
       </wt-table>
@@ -89,6 +98,8 @@
 
 <script lang="ts" setup>
 import { IconAction, WtObject } from '@webitel/ui-sdk/enums';
+import DeleteConfirmationPopup from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/components/delete-confirmation-popup.vue';
+import { useDeleteConfirmationPopup } from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
@@ -135,6 +146,15 @@ const {
 	error,
 	isLoading,
 });
+
+const {
+	isVisible: isDeleteConfirmationPopup,
+	deleteCount,
+	deleteCallback,
+
+	askDeleteConfirmation,
+	closeDelete,
+} = useDeleteConfirmationPopup();
 
 const setSkillId = (id: string) => {
 	router.push({

@@ -1,3 +1,4 @@
+import { eventBus } from '@webitel/ui-sdk/scripts';
 import { reactive, ref, shallowRef } from 'vue';
 import { CallActions } from 'webitel-sdk';
 
@@ -62,6 +63,7 @@ describe('createCallEventHandler', () => {
 		handler(CallActions.Ringing, {
 			displayName: 'Vi',
 			destination: '100',
+			isEavesdrop: true,
 		});
 
 		expect(deps.eavesdrop.isOpened).toBe(true);
@@ -73,7 +75,13 @@ describe('createCallEventHandler', () => {
 	});
 
 	it('opens the call on active', () => {
+		handler(CallActions.Ringing, {
+			id: 'own',
+			displayName: 'Vi',
+		});
+
 		handler(CallActions.Active, {
+			id: 'own',
 			displayName: 'Vi',
 		});
 
@@ -90,6 +98,132 @@ describe('createCallEventHandler', () => {
 		expect(deps.call.value).toBeNull();
 		expect(deps.callState.isVisible).toBe(false);
 		expect(deps.callState.isOpened).toBe(false);
+	});
+
+	const ringOwnCall = () =>
+		handler(CallActions.Ringing, {
+			id: 'own',
+			displayName: 'Vi',
+		});
+
+	it('does not treat an ordinary call as the requested listening leg', () => {
+		deps.eavesdrop.isEavesdrop = true;
+
+		ringOwnCall();
+
+		expect(deps.eavesdrop.isOpened).toBe(false);
+		expect(deps.callState.isVisible).toBe(true);
+	});
+
+	it('keeps the tracked call on a hangup of another call', () => {
+		ringOwnCall();
+
+		handler(CallActions.Hangup, {
+			id: 'other',
+		});
+
+		expect(deps.call.value.id).toBe('own');
+		expect(deps.callState.isVisible).toBe(true);
+		expect(deps.stopAudioPlayback).not.toHaveBeenCalled();
+	});
+
+	it('stops the audio and drops the pending flag on a hangup of the tracked call', () => {
+		deps.eavesdrop.isEavesdrop = true;
+		ringOwnCall();
+
+		handler(CallActions.Hangup, {
+			id: 'own',
+		});
+
+		expect(deps.stopAudioPlayback).toHaveBeenCalled();
+		expect(deps.eavesdrop.isEavesdrop).toBe(false);
+		expect(deps.call.value).toBeNull();
+	});
+
+	it('ignores a bridge of another call', () => {
+		ringOwnCall();
+
+		handler(CallActions.Bridge, {
+			id: 'other',
+			displayName: 'Other',
+		});
+
+		expect(deps.call.value.id).toBe('own');
+		expect(deps.agent.value).toEqual({
+			name: 'Vi',
+		});
+	});
+
+	it('ignores an active event of another call', () => {
+		deps.eavesdrop.isEavesdrop = true;
+		ringOwnCall();
+
+		handler(CallActions.Active, {
+			id: 'other',
+			isEavesdrop: true,
+		});
+
+		expect(deps.callState.isOpened).toBe(false);
+		expect(deps.eavesdrop.isEavesdrop).toBe(true);
+	});
+
+	it('plays the audio of the tracked call only', () => {
+		const play = vi.fn();
+		vi.stubGlobal(
+			'Audio',
+			class {
+				play = play;
+			},
+		);
+		ringOwnCall();
+
+		handler(CallActions.PeerStream, {
+			id: 'own',
+			peerStreams: [
+				{},
+			],
+		});
+
+		expect(play).toHaveBeenCalledTimes(1);
+		vi.unstubAllGlobals();
+	});
+
+	it('ends another call that got media in this tab and notifies', () => {
+		const emit = vi.spyOn(eventBus, '$emit');
+		const hangup = vi.fn().mockResolvedValue(undefined);
+		ringOwnCall();
+
+		handler(CallActions.PeerStream, {
+			id: 'other',
+			peerStreams: [
+				{},
+			],
+			hangup,
+		});
+
+		expect(hangup).toHaveBeenCalled();
+		expect(emit).toHaveBeenCalledWith(
+			'notification',
+			expect.objectContaining({
+				type: 'error',
+			}),
+		);
+		expect(deps.audioElement.value).toBeNull();
+		expect(deps.call.value.id).toBe('own');
+		emit.mockRestore();
+	});
+
+	it('leaves another call alone when this tab holds no media for it', () => {
+		const hangup = vi.fn();
+		ringOwnCall();
+
+		handler(CallActions.PeerStream, {
+			id: 'other',
+			peerStreams: [],
+			hangup,
+		});
+
+		expect(hangup).not.toHaveBeenCalled();
 	});
 
 	it('does nothing for an unknown action', () => {

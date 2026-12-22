@@ -221,6 +221,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Un apel preluat fără acțiunea dvs. a fost încheiat',
 		client: 'Client',
 		call: 'Apel',
 		agent: 'Agent',

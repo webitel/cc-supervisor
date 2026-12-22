@@ -2,7 +2,7 @@
   <div class="table-active-call-state">
     {{ item.state }}
     <wt-icon-btn
-      v-if="isActive"
+      v-if="isActive && isEavesdropAllow"
       icon="sound-on"
       @click="emit('attach-call', item.id)">
     </wt-icon-btn>
@@ -12,6 +12,8 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 import { CallActions } from 'webitel-sdk';
+
+import { useEavesdropAccess } from '../../../../call-window/composables/useEavesdropAccess';
 
 const props = defineProps<{
 	item: {
@@ -25,6 +27,8 @@ const emit = defineEmits<{
 		callId: string,
 	];
 }>();
+
+const { isEavesdropAllow } = useEavesdropAccess();
 
 const isActive = computed(
 	() =>

@@ -221,6 +221,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Cuộc gọi được trả lời mà không có thao tác của bạn đã bị kết thúc',
 		client: 'Khách hàng',
 		call: 'Cuộc gọi',
 		agent: 'Tác vụ',

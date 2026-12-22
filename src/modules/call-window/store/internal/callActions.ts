@@ -45,7 +45,7 @@ export function createCallActions({ call, agent, client }: CallActionsDeps) {
 	const makeCall = async () => {
 		if (!agent.value) return;
 		const destination = agent.value.extension;
-		destination.replace(/[^0-9a-zA-Z+*#]/g, '');
+		if (!destination || /[^0-9a-zA-Z+*#]/.test(destination)) return;
 		const cli = await getCliInstance();
 		try {
 			await cli.call({

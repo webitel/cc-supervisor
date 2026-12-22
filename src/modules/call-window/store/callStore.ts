@@ -2,11 +2,14 @@ import type { EngineAgent } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { reactive, ref, shallowRef } from 'vue';
 
+import { useEavesdropAccess } from '../composables/useEavesdropAccess';
 import { createCallActions } from './internal/callActions';
 import { createCallEventHandler } from './internal/callEventHandler';
 import { createEavesdropActions } from './internal/eavesdropActions';
 
 export const useCallStore = defineStore('call', () => {
+	const { isEavesdropAllow } = useEavesdropAccess();
+
 	const call = shallowRef(null);
 	const agent = ref<Partial<EngineAgent>>({});
 	const client = ref({});
@@ -91,6 +94,7 @@ export const useCallStore = defineStore('call', () => {
 		leaveCall,
 		stopAudioPlayback,
 		clearState,
+		hasEavesdropAccess: () => isEavesdropAllow.value,
 	});
 
 	return {

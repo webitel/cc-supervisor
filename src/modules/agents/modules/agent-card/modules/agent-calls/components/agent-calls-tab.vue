@@ -255,7 +255,7 @@ unwatchUserId = watch(
 
 const openInHistory = (item) => {
 	const historyIdLink = `${import.meta.env.VITE_HISTORY_URL}/view/call_view/${item.id}`;
-	window.open(historyIdLink, '_blank');
+	window.open(historyIdLink, '_blank', 'noopener');
 };
 
 const play = (file) => {

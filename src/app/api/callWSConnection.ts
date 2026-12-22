@@ -39,6 +39,7 @@ let cliInstance: Promise<SupervisorClient> | null = null;
 // during reconnect/teardown cycles.
 let isDisconnectNotificationShown = false;
 let isSocketConnected = false;
+let sessionToken: string | null = null;
 
 const notifyDisconnected = () => {
 	isSocketConnected = false;
@@ -52,6 +53,7 @@ const notifyDisconnected = () => {
 
 const createCliInstance = async () => {
 	const token = localStorage.getItem('access-token');
+	sessionToken = token;
 	// Reset guard for each new client lifecycle.
 	isDisconnectNotificationShown = false;
 
@@ -82,7 +84,7 @@ const createCliInstance = async () => {
 	await cli.auth();
 	isSocketConnected = true;
 	const supervisorCli = cli as unknown as SupervisorClient;
-	window.cli = supervisorCli;
+	if (import.meta.env.DEV) window.cli = supervisorCli;
 	return supervisorCli;
 };
 
@@ -97,3 +99,20 @@ export const getCliInstance = async () => {
 	}
 	return cliInstance;
 };
+
+const closeSessionOnTokenChange = async () => {
+	if (!cliInstance) return;
+	if (localStorage.getItem('access-token') === sessionToken) return;
+	const instance = cliInstance;
+	cliInstance = null;
+	try {
+		const cli = await instance;
+		await cli.disconnect();
+	} catch (err) {
+		console.error(err);
+	} finally {
+		window.location.reload();
+	}
+};
+
+window.addEventListener('storage', closeSessionOnTokenChange);

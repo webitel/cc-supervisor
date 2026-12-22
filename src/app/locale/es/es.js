@@ -221,6 +221,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Se ha finalizado una llamada que se contestó sin su intervención',
 		client: 'Cliente',
 		call: 'Llamada',
 		agent: 'Agente',

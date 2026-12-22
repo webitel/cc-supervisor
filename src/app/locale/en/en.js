@@ -228,6 +228,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'A call that was answered without your action has been ended',
 		client: 'Client',
 		call: 'Call',
 		agent: 'Agent',

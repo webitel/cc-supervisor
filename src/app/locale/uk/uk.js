@@ -228,6 +228,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Дзвінок, на який відповіло без вашої дії, завершено',
 		client: 'Абонент',
 		call: 'Дзвінок',
 		agent: 'Оператор',

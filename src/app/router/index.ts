@@ -64,7 +64,7 @@ const routes = [
 				},
 			},
 			{
-				path: 'agents/:id',
+				path: 'agents/:id(\\d+)',
 				name: `${SupervisorSections.Agents}-card`,
 				component: AgentPage,
 				redirect: {
@@ -91,7 +91,7 @@ const routes = [
 						component: StatusHistory,
 					},
 					{
-						path: 'skills/:skillId?',
+						path: 'skills/:skillId(\\d+|new)?',
 						name: AgentTabsPathName.SKILLS,
 						component: Skills,
 					},

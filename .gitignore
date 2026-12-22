@@ -8,6 +8,9 @@ node_modules
 .editorconfig
 
 # local env files
+.env
+*.pem
+*.key
 .env.local
 .env.*.local
 
