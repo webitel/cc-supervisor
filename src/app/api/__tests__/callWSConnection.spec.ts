@@ -1,4 +1,4 @@
-const disconnect = vi.fn();
+const destroy = vi.fn();
 const reload = vi.fn();
 
 vi.mock('webitel-sdk', () => ({
@@ -8,7 +8,8 @@ vi.mock('webitel-sdk', () => ({
 		on = vi.fn();
 		connect = vi.fn();
 		auth = vi.fn();
-		disconnect = disconnect;
+		off = vi.fn();
+		destroy = destroy;
 	},
 }));
 
@@ -32,7 +33,7 @@ describe('call web socket session', () => {
 	it('stays while the token is the same', async () => {
 		await changeStorage();
 
-		expect(disconnect).not.toHaveBeenCalled();
+		expect(destroy).not.toHaveBeenCalled();
 		expect(reload).not.toHaveBeenCalled();
 	});
 
@@ -41,7 +42,7 @@ describe('call web socket session', () => {
 
 		await changeStorage();
 
-		expect(disconnect).toHaveBeenCalledTimes(1);
+		expect(destroy).toHaveBeenCalledTimes(1);
 		expect(reload).toHaveBeenCalledTimes(1);
 	});
 });
