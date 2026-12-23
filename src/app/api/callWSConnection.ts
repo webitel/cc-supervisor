@@ -100,19 +100,25 @@ export const getCliInstance = async () => {
 	return cliInstance;
 };
 
-const closeSessionOnTokenChange = async () => {
+export const destroyCliInstance = async () => {
 	if (!cliInstance) return;
-	if (localStorage.getItem('access-token') === sessionToken) return;
 	const instance = cliInstance;
 	cliInstance = null;
 	try {
 		const cli = await instance;
-		await cli.disconnect();
+		cli.off('disconnected', notifyDisconnected);
+		isSocketConnected = false;
+		await cli.destroy();
 	} catch (err) {
 		console.error(err);
-	} finally {
-		window.location.reload();
 	}
+};
+
+const closeSessionOnTokenChange = async () => {
+	if (!cliInstance) return;
+	if (localStorage.getItem('access-token') === sessionToken) return;
+	await destroyCliInstance();
+	window.location.reload();
 };
 
 window.addEventListener('storage', closeSessionOnTokenChange);

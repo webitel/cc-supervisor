@@ -5,10 +5,16 @@ import './app/css/main.css';
 
 import { setConfig as setApiServicesConfig } from '@webitel/api-services';
 import { setDefaultAxiosInstance } from '@webitel/api-services/api/axios';
-import { eventBus, reloadOnStaleChunk } from '@webitel/ui-sdk/scripts';
+import {
+	eventBus,
+	onBeforeLogout,
+	onRemoteLogout,
+	reloadOnStaleChunk,
+} from '@webitel/ui-sdk/scripts';
 import { configureZod } from '@webitel/ui-sdk/validations';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
+import { destroyCliInstance } from './app/api/callWSConnection';
 import { instance } from './app/api/instance';
 import { createUserAccessControl } from './app/composables/useUserAccessControl';
 import i18n from './app/locale/i18n';
@@ -79,6 +85,8 @@ const initApp = async () => {
 		console.error('before app mount error:', err);
 	} finally {
 		const app = await initApp();
+		onBeforeLogout(destroyCliInstance);
+		onRemoteLogout(destroyCliInstance);
 		app.provide('$config', config);
 		app.mount('#app');
 	}
