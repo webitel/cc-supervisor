@@ -22,5 +22,13 @@ export const useAgentScreenshotsTableStore = createTableStore(
 				}),
 		},
 		headers,
+		filtersManagerConfig: {
+			isRestorableName: (name) =>
+				![
+					'agentId',
+					'type',
+					'channel',
+				].includes(name),
+		},
 	},
 );

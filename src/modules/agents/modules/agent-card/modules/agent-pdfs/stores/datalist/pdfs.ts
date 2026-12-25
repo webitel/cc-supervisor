@@ -16,4 +16,7 @@ export const useAgentPdfsTableStore = createTableStore(AgentPdfsNamespace, {
 		delete: ({ id }) => PdfServicesAPI.delete(id),
 	},
 	headers,
+	filtersManagerConfig: {
+		isRestorableName: (name) => name !== 'agentId',
+	},
 });

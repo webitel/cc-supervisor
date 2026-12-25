@@ -18,4 +18,7 @@ export const wrappedApiModule = {
 export const useActiveCallsTableStore = createTableStore(ActiveCallsNamespace, {
 	apiModule: wrappedApiModule,
 	headers,
+	filtersManagerConfig: {
+		isRestorableName: (name) => name !== 'skipParent',
+	},
 });

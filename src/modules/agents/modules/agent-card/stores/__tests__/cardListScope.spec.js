@@ -5,7 +5,10 @@ import {
 } from '@webitel/api-services/api';
 import { createPinia, setActivePinia } from 'pinia';
 
-import { wrappedApiModule } from '../../../../../active-calls/stores/datalist/active-calls';
+import {
+	useActiveCallsTableStore,
+	wrappedApiModule,
+} from '../../../../../active-calls/stores/datalist/active-calls';
 import { useAgentPdfsTableStore } from '../../modules/agent-pdfs/stores/datalist/pdfs';
 import { useAgentScreenRecordingsTableStore } from '../../modules/agent-screen-recordings/stores/datalist/screen-recordings';
 import { useAgentScreenshotsTableStore } from '../../modules/agent-screenshots/stores/datalist/screenshots';
@@ -88,5 +91,60 @@ describe('agent card lists', () => {
 		expect(getList).toHaveBeenCalledWith({
 			skipParent: true,
 		});
+	});
+
+	it.each([
+		[
+			'screenshots',
+			useAgentScreenshotsTableStore,
+			[
+				'agentId',
+				'type',
+				'channel',
+			],
+		],
+		[
+			'screen recordings',
+			useAgentScreenRecordingsTableStore,
+			[
+				'agentId',
+				'type',
+				'channel',
+			],
+		],
+		[
+			'pdfs',
+			useAgentPdfsTableStore,
+			[
+				'agentId',
+			],
+		],
+		[
+			'active calls',
+			useActiveCallsTableStore,
+			[
+				'skipParent',
+			],
+		],
+	])('does not restore the fixed filters of %s', (_name, useStore, fixed) => {
+		const store = useStore();
+
+		store.filtersManager.fromString(
+			JSON.stringify(
+				Object.fromEntries(
+					[
+						...fixed,
+						'search',
+					].map((name) => [
+						`${name}_val`,
+						'2',
+					]),
+				),
+			),
+		);
+
+		expect(store.filtersManager.getAllKeys()).toEqual([
+			'search',
+		]);
 	});
 });
