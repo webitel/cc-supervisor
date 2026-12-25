@@ -1,6 +1,7 @@
 import { AgentsAPI } from '@webitel/api-services/api';
 import type { EngineAgent } from '@webitel/api-services/gen/models';
 import { isEmpty } from '@webitel/ui-sdk/scripts';
+import { pick } from 'lodash-es';
 import { defineStore, storeToRefs } from 'pinia';
 import { ref } from 'vue';
 
@@ -50,9 +51,14 @@ export const useAgentEditStore = defineStore(AgentEditNamespace, () => {
 	};
 
 	const updateAgent = async () => {
-		const changes = {
-			...agent.value,
-		};
+		const changes: EditableAgent = pick(agent.value, [
+			'team',
+			'supervisor',
+			'auditor',
+			'region',
+			'progressiveCount',
+			'chatCount',
+		]);
 
 		// strange patch formatting :(
 		(

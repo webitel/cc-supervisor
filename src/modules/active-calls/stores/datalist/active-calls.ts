@@ -10,8 +10,8 @@ export const wrappedApiModule = {
 	...ActiveCallsAPI,
 	getList: (params: Record<string, unknown>) =>
 		ActiveCallsAPI.getList({
-			skipParent: true,
 			...params,
+			skipParent: true,
 		}),
 };
 

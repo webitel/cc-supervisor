@@ -2,7 +2,7 @@
   <div v-if="item.callTime || item.activeCallId" class="table-agent-sum-call-time">
     {{ item.callTime }}
     <wt-icon-btn
-      v-if="item.activeCallId"
+      v-if="item.activeCallId && isEavesdropAllow"
       icon="sound-on"
       @click="emit('attach-call', item.activeCallId)">
     </wt-icon-btn>
@@ -10,6 +10,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useEavesdropAccess } from '../../../../call-window/composables/useEavesdropAccess';
+
 defineProps<{
 	item: {
 		callTime?: string;
@@ -22,6 +24,8 @@ const emit = defineEmits<{
 		callId: string,
 	];
 }>();
+
+const { isEavesdropAllow } = useEavesdropAccess();
 </script>
 
 <style scoped>

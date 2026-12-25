@@ -221,6 +221,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Zakończono połączenie odebrane bez Twojego działania',
 		client: 'Klient',
 		call: 'Rozmowa',
 		agent: 'Agent',

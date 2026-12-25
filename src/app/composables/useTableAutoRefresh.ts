@@ -15,7 +15,10 @@ export function useTableAutoRefresh(loadList: LoadListFn) {
 
 	function setAutoRefresh() {
 		clearAutoRefresh();
-		const timer = +localStorage.getItem('auto-refresh') || 5 * 60 * 1000;
+		const timer = Math.max(
+			+localStorage.getItem('auto-refresh') || 5 * 60 * 1000,
+			5 * 1000,
+		);
 		autoRefresh.value = window.setInterval(makeAutoRefresh, timer);
 	}
 

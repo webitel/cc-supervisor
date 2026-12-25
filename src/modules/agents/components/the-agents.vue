@@ -313,10 +313,10 @@ const rowStyle = (row: { status: AgentStatus }) => {
 	};
 };
 const attachCall = async (id) => {
-	await attachToCall({
+	const isAttached = await attachToCall({
 		id,
 	});
-	await eavesdropOpenWindow();
+	if (isAttached) await eavesdropOpenWindow();
 };
 
 const getDeskTrackIconColor = (id) =>

@@ -228,6 +228,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Звонок, на который ответило без вашего действия, завершён',
 		client: 'Абонент',
 		call: 'Звонок',
 		agent: 'Оператор',

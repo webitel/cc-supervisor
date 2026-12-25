@@ -76,6 +76,21 @@ describe('createCallActions', () => {
 		);
 	});
 
+	it.each([
+		'100@example.test',
+		'10 00',
+		'',
+		undefined,
+	])('does not dial the extension %s', async (extension) => {
+		deps.agent.value = {
+			extension,
+		};
+
+		await actions.makeCall();
+
+		expect(makeCliCall).not.toHaveBeenCalled();
+	});
+
 	it('does nothing when there is no agent to call', async () => {
 		deps.agent.value = null;
 

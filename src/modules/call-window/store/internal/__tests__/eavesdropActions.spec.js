@@ -3,10 +3,12 @@ import { EavesdropState } from 'webitel-sdk';
 
 import { createEavesdropActions } from '../eavesdropActions';
 
+const eavesdropRequest = vi.fn();
+
 vi.mock('../../../../../app/api/callWSConnection', () => ({
 	getCliInstance: vi.fn(() =>
 		Promise.resolve({
-			eavesdrop: vi.fn().mockResolvedValue(undefined),
+			eavesdrop: eavesdropRequest,
 		}),
 	),
 }));
@@ -26,7 +28,9 @@ describe('createEavesdropActions', () => {
 			leaveCall: vi.fn().mockResolvedValue(undefined),
 			stopAudioPlayback: vi.fn(),
 			clearState: vi.fn(),
+			hasEavesdropAccess: vi.fn(() => true),
 		};
+		eavesdropRequest.mockReset().mockResolvedValue(undefined);
 		actions = createEavesdropActions(deps);
 	});
 
@@ -72,10 +76,34 @@ describe('createEavesdropActions', () => {
 	});
 
 	it('attaches to a call and marks eavesdrop active', async () => {
-		await actions.attachToCall({
+		const isAttached = await actions.attachToCall({
 			id: '42',
 		});
 
+		expect(isAttached).toBe(true);
 		expect(deps.eavesdrop.isEavesdrop).toBe(true);
+	});
+
+	it('does not send the request without the access right', async () => {
+		deps.hasEavesdropAccess.mockReturnValue(false);
+
+		const isAttached = await actions.attachToCall({
+			id: '42',
+		});
+
+		expect(isAttached).toBe(false);
+		expect(eavesdropRequest).not.toHaveBeenCalled();
+		expect(deps.eavesdrop.isEavesdrop).toBe(false);
+	});
+
+	it('drops the pending flag when the request fails', async () => {
+		eavesdropRequest.mockRejectedValue(new Error('denied'));
+
+		const isAttached = await actions.attachToCall({
+			id: '42',
+		});
+
+		expect(isAttached).toBe(false);
+		expect(deps.eavesdrop.isEavesdrop).toBe(false);
 	});
 });

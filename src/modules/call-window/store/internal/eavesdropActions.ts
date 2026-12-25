@@ -22,6 +22,7 @@ interface EavesdropActionsDeps {
 	leaveCall: () => Promise<void>;
 	stopAudioPlayback: () => void;
 	clearState: () => void;
+	hasEavesdropAccess: () => boolean;
 }
 
 export function createEavesdropActions({
@@ -30,6 +31,7 @@ export function createEavesdropActions({
 	leaveCall,
 	stopAudioPlayback,
 	clearState,
+	hasEavesdropAccess,
 }: EavesdropActionsDeps) {
 	const eavesdropOpenWindow = async () => {
 		eavesdrop.isOpened = true;
@@ -68,6 +70,7 @@ export function createEavesdropActions({
 		);
 
 	const attachToCall = async ({ id }) => {
+		if (!hasEavesdropAccess()) return false;
 		try {
 			const cli = await getCliInstance();
 			eavesdrop.isEavesdrop = true;
@@ -77,8 +80,11 @@ export function createEavesdropActions({
 				listenA: true,
 				listenB: true,
 			});
+			return true;
 		} catch (err) {
+			eavesdrop.isEavesdrop = false;
 			console.error(err);
+			return false;
 		}
 	};
 

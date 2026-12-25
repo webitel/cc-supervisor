@@ -50,6 +50,8 @@ describe('Agent Edit store', () => {
 		vi.spyOn(AgentsAPI, 'get').mockResolvedValue({});
 		store.agent = {
 			name: 'vi',
+			screenControl: true,
+			isSupervisor: true,
 			team: {},
 			region: {
 				id: 1,
@@ -62,10 +64,13 @@ describe('Agent Edit store', () => {
 			],
 		};
 		await store.updateAgent();
+		expect(patchAgent).toHaveBeenCalledTimes(1);
+		expect(patchAgent.mock.calls[0][0].changes).not.toHaveProperty(
+			'screenControl',
+		);
 		expect(patchAgent).toHaveBeenCalledWith({
 			id: agentId,
 			changes: {
-				name: 'vi',
 				team: {
 					id: null,
 				},

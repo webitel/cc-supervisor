@@ -221,6 +221,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Sizning harakatingizsiz javob berilgan qoʻngʻiroq tugatildi',
 		client: 'Mijoz',
 		call: 'Qo‘ng‘iroq',
 		agent: 'Operator',

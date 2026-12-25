@@ -221,6 +221,8 @@ export default {
 		},
 	},
 	callWindow: {
+		unrequestedCallDropped:
+			'Сіздің әрекетіңізсіз жауап берілген қоңырау аяқталды',
 		client: 'Клиент',
 		call: 'Қоңырау',
 		agent: 'Оператор',
